@@ -4,7 +4,7 @@ import { parseArgs } from "node:util";
 import { BreakingError, breaking, breakingJson, breakingLines, breaksAnything } from "./breaking.js";
 import { differences } from "./check.js";
 import type { Config } from "./config.js";
-import { ConfigError, configFolders, DOCS_FORMATS, loadConfig } from "./config.js";
+import { CONFIG_FILE, ConfigError, configFolders, DOCS_FORMATS, loadConfig } from "./config.js";
 import type { DocsFormat } from "./config.js";
 import { configModel, examples, UnknownTypeError, writeDocs } from "./examples.js";
 import { ExplainError, explain, explained, explanationLines } from "./explain.js";
@@ -117,6 +117,16 @@ const COMMANDS: Readonly<Record<string, Command>> = {
       CONFIG_OPTION,
       HELP_OPTION,
     ],
+  },
+  agents: {
+    summary: "Print a snippet for an agent instruction file, like AGENTS.md",
+    usage: "strictgen agents [--config <path>]",
+    details: [
+      "Prints a short Markdown snippet for an agent instruction file: edit the schemas, run",
+      "strictgen generate after a change, and never edit generated files. It names the schemas",
+      "folder and every output folder the config sets, relative to the current folder.",
+    ],
+    options: [CONFIG_OPTION, HELP_OPTION],
   },
   breaking: {
     summary: "Compare the schemas with an older version and say who each change breaks",
@@ -363,6 +373,8 @@ function dispatch(argv: readonly string[], io: Io): number {
     }
     case "docs":
       return docs(config, io, format as DocsFormat | undefined);
+    case "agents":
+      return agentsCommand(config, io);
     case "check":
       return check(config, io);
     case "fix":
@@ -502,6 +514,32 @@ function llmCommand(config: Config, io: Io, profile: string, type: string, json:
   }
   io.out(schemaText(projection.schema).trimEnd());
   for (const line of changeLines(projection)) io.err(line);
+  return EXIT_OK;
+}
+
+/**
+ * Prints a Markdown snippet for an agent instruction file: edit the schemas, run generate, and
+ * never edit generated files. The paths are the configured ones, relative to the current folder,
+ * and the generate command names the config when it isn't the default one.
+ */
+function agentsCommand(config: Config, io: Io): number {
+  const schemas = shown(io.cwd, config.schemas);
+  const outputs = configFolders(config).map((folder) => shown(io.cwd, folder.path));
+  const configPath = shown(io.cwd, config.file);
+  const configSuffix =
+    config.file === resolve(io.cwd, CONFIG_FILE)
+      ? ""
+      : ` --config ${/\s/.test(configPath) ? JSON.stringify(configPath) : configPath}`;
+  const lines = [
+    "## strictgen",
+    "",
+    `Edit the JSON Schemas in \`${schemas}\`, then run \`strictgen generate${configSuffix}\`.`,
+    "Never edit generated files: strictgen rewrites them from the schemas.",
+    "",
+    "Generated files live in:",
+    ...outputs.map((output) => `- \`${output}\``),
+  ];
+  for (const line of lines) io.out(line);
   return EXIT_OK;
 }
 

@@ -140,6 +140,9 @@ describe("help, version and usage", () => {
     const dirs = cli(root, ["dirs", "-h"]);
     expect(dirs.code).toBe(EXIT_OK);
     expect(dirs.out).toContain("Usage: strictgen dirs [--json] [--config <path>]");
+    expect(cli(root, ["agents", "--help"]).out).toContain(
+      "Usage: strictgen agents [--config <path>]",
+    );
   });
 
   it("prints the version from package.json", () => {
@@ -151,7 +154,7 @@ describe("help, version and usage", () => {
   });
 
   it.each([
-    [["bogus"], 'error: unknown command "bogus". Commands: generate, check, explain, examples, docs, breaking, llm, dirs, fix'],
+    [["bogus"], 'error: unknown command "bogus". Commands: generate, check, explain, examples, docs, agents, breaking, llm, dirs, fix'],
     [["--bogus"], "error: Unknown option '--bogus'"],
     [["generate", "extra"], 'error: unexpected argument "extra"'],
     [["--json"], "error: --json only applies to strictgen dirs, explain, breaking and llm"],
@@ -525,6 +528,66 @@ describe("dirs", () => {
     expect(JSON.parse(cli(root, ["dirs", "--json"]).out.join("\n"))).toEqual([
       { target: "rust", dir: "rust/gen", shared: false },
       { target: "rust", dir: "rust/tests/gen", shared: false },
+    ]);
+  });
+});
+
+describe("agents", () => {
+  it("prints the snippet with the configured schemas and output folders", () => {
+    expect(cli(project(), ["agents"])).toEqual({
+      code: EXIT_OK,
+      out: [
+        "## strictgen",
+        "",
+        "Edit the JSON Schemas in `schemas`, then run `strictgen generate`.",
+        "Never edit generated files: strictgen rewrites them from the schemas.",
+        "",
+        "Generated files live in:",
+        "- `rust/gen`",
+        "- `go`",
+      ],
+      err: [],
+    });
+  });
+
+  it("names the config and keeps the configured paths relative to the current folder", () => {
+    const root = temp();
+    mkdirSync(join(root, "schemas"));
+    writeFileSync(join(root, "schemas", "order.json"), JSON.stringify(order));
+    mkdirSync(join(root, "tooling"));
+    writeFileSync(
+      join(root, "tooling", "strictgen.json"),
+      JSON.stringify({
+        schemas: "../schemas",
+        targets: { typescript: { out: "../web/types" } },
+      }),
+    );
+    expect(cli(root, ["agents", "--config", "tooling/strictgen.json"]).out).toEqual([
+      "## strictgen",
+      "",
+      "Edit the JSON Schemas in `schemas`, then run `strictgen generate --config tooling/strictgen.json`.",
+      "Never edit generated files: strictgen rewrites them from the schemas.",
+      "",
+      "Generated files live in:",
+      "- `web/types`",
+    ]);
+  });
+
+  it("lists every output folder, including the Rust fixtures and the LLM schemas", () => {
+    const root = project({
+      targets: {
+        rust: { out: "rust/gen", fixtures: { out: "rust/tests/gen", crate: "my_types" } },
+        typescript: { out: "web/types" },
+      },
+      llm: { profiles: ["openai"], out: "llm" },
+    });
+    const result = cli(root, ["agents"]);
+    expect(result.code).toBe(EXIT_OK);
+    expect(result.out.slice(result.out.indexOf("Generated files live in:") + 1)).toEqual([
+      "- `rust/gen`",
+      "- `rust/tests/gen`",
+      "- `web/types`",
+      "- `llm`",
     ]);
   });
 });
