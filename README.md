@@ -219,6 +219,7 @@ Generated code needs no strictgen package at run time: Rust uses `serde` and `se
 | `fix [--write]` | Rewrites the schemas into the supported subset, as a diff or in place |
 | `examples <type>` | Prints valid or near-miss sample payloads for one type |
 | `docs` | Writes a documentation page per type, or one HTML page |
+| `agents` | Prints a Markdown snippet for agent instruction files, with the configured paths |
 | `llm --profile <name> <type>` | Prints the provider-ready schema of one type |
 | `explain <file#/pointer>` | Shows how one schema type maps in each configured language |
 | `dirs` | Prints the folders the targets write to |

@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- **`strictgen agents`** prints a short Markdown snippet for agent instruction files, naming the configured schemas and output folders, marking shared folders and how to recognize the files strictgen generated there, to run `strictgen generate` after a schema change and never edit generated files
+
 ## [0.1.0] - 2026-11-17
 
 The first release: one JSON Schema in, strict Rust, Go and TypeScript out, which accept and reject the same JSON and report the same errors.

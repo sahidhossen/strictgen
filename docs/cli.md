@@ -44,6 +44,7 @@ strictgen explain user.json#/$defs/address   # show how one type maps in each la
 strictgen fix [--write]   # rewrite the schemas into the supported subset, as a diff or in place
 strictgen examples Order --count 3 [--invalid] [--seed 7] [--array]   # print sample payloads
 strictgen docs [--format markdown|html]   # write a page per type into docs.out
+strictgen agents          # print a snippet for an agent instruction file
 strictgen breaking --base main   # list changes since main and who each one breaks
 strictgen llm --profile openai Order         # print the provider-ready schema of one type
 ```
@@ -287,3 +288,7 @@ Strings for a `pattern` are built from the pattern and kept only when it matches
 ### `docs`
 
 `strictgen docs` writes a Markdown page per type and an `index.md` into the folder `docs.out` names, like `"docs": { "out": "docs/types" }`: the type's description, its type in each configured language, its fields with their constraints, a valid example, and links to the types it uses and that use it. `"format": "html"`, or `--format html`, writes one self-contained `index.html` with every type instead, with no external assets. Schema text is escaped for Markdown and HTML. The folder is shared, like a Go package: strictgen only replaces or removes the files it generated, which start with the header as an HTML comment, so hand-written pages beside them stay.
+
+### `agents`
+
+`strictgen agents` prints a short Markdown snippet for an agent instruction file like `AGENTS.md`: edit the JSON Schemas in the configured schemas folder, run `strictgen generate` after a change, and never edit generated files. It names the configured schemas folder and the output folders of `targets`, `llm` and `docs`, relative to the current folder, in config order. `docs.out` is listed as shared, noting that `strictgen docs` rewrites the pages it generates. When the config is not the default `strictgen.json` in the current folder, the printed `generate` command names it too.
