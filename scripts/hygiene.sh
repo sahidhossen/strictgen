@@ -8,7 +8,9 @@
 #
 # Blocked words come from $HYGIENE_DENYLIST (newline separated) or a local,
 # untracked .hygiene-denylist file. A missing denylist is an error; set
-# HYGIENE_ALLOW_NO_DENYLIST=1 to run the other checks without one (never in CI). Commit messages are checked from $HYGIENE_BASE to HEAD; unset means
+# HYGIENE_ALLOW_NO_DENYLIST=1 to run the other checks without one (never in CI). In CI, only a
+# pull request from a fork may run without one (HYGIENE_FORK_PR=1), since GitHub gives forks no
+# secrets. Commit messages are checked from $HYGIENE_BASE to HEAD; unset means
 # origin/main, empty means every commit reachable from HEAD.
 set -euo pipefail
 
@@ -55,15 +57,20 @@ fi
 tr -d '\r' <"$denylist" | sed 's/^[[:space:]]*//; s/[[:space:]]*$//' | grep -v '^$' >"$denylist.tmp" || true
 mv "$denylist.tmp" "$denylist"
 if [[ ! -s "$denylist" ]]; then
-  if [[ -n "${CI:-}" ]]; then
+  if [[ -n "${CI:-}" && "${HYGIENE_FORK_PR:-}" == "1" ]]; then
+    # A fork can't read the secret. The other checks still run here, a maintainer checks the
+    # blocked words before merging, and the push to main checks them again with the secret.
+    echo "::warning title=Public hygiene::Pull request from a fork, which can't read the HYGIENE_DENYLIST secret. Blocked words are not checked here; a maintainer checks them before merging."
+    echo "hygiene: pull request from a fork, skipping blocked-word checks (HYGIENE_FORK_PR=1)" >&2
+  elif [[ -n "${CI:-}" ]]; then
     echo "hygiene: no denylist in CI, set the HYGIENE_DENYLIST secret" >&2
     exit 1
-  fi
-  if [[ "${HYGIENE_ALLOW_NO_DENYLIST:-}" != "1" ]]; then
+  elif [[ "${HYGIENE_ALLOW_NO_DENYLIST:-}" != "1" ]]; then
     echo "hygiene: no denylist found (.hygiene-denylist or HYGIENE_DENYLIST); set HYGIENE_ALLOW_NO_DENYLIST=1 to skip blocked-word checks" >&2
     exit 1
+  else
+    echo "hygiene: no denylist, skipping blocked-word checks (HYGIENE_ALLOW_NO_DENYLIST=1)" >&2
   fi
-  echo "hygiene: no denylist, skipping blocked-word checks (HYGIENE_ALLOW_NO_DENYLIST=1)" >&2
 fi
 
 if [[ "${1:-}" == "--text" ]]; then

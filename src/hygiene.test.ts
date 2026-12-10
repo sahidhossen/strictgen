@@ -96,6 +96,55 @@ describe("hygiene --text", { timeout: SPAWNS }, () => {
   });
 });
 
+/** Runs `--text` in an empty folder, so no local .hygiene-denylist is found, with only PATH and `env`. */
+function textWithout(input: string, env: NodeJS.ProcessEnv): Run {
+  const r = spawnSync("bash", [SCRIPT, "--text"], {
+    cwd: scratch,
+    input,
+    encoding: "utf8",
+    env: { PATH: process.env.PATH ?? "", ...env },
+  });
+  return { status: r.status, stdout: r.stdout, stderr: r.stderr };
+}
+
+describe("hygiene without a denylist", { timeout: SPAWNS }, () => {
+  it("fails in CI, unless the run is a pull request from a fork", () => {
+    const ci = textWithout("fix: a title\n", { CI: "true" });
+    expect(ci.status).toBe(1);
+    expect(ci.stderr).toContain("no denylist in CI");
+    // Only "1" counts, like the workflow sets it.
+    expect(textWithout("fix: a title\n", { CI: "true", HYGIENE_FORK_PR: "true" }).status).toBe(1);
+    expect(textWithout("fix: a title\n", { CI: "true", HYGIENE_FORK_PR: "" }).status).toBe(1);
+  });
+
+  it("skips only the blocked words on a fork's pull request, and says so", () => {
+    const fork = textWithout(`fix: ${BLOCKED}\n`, { CI: "true", HYGIENE_FORK_PR: "1" });
+    expect(fork.status).toBe(0);
+    expect(fork.stdout).toContain("::warning title=Public hygiene::");
+    expect(fork.stderr).toContain("skipping blocked-word checks (HYGIENE_FORK_PR=1)");
+    const attribution = textWithout(`body\n\n${"Co-Authored"}-By: someone\n`, { CI: "true", HYGIENE_FORK_PR: "1" });
+    expect(attribution.status).toBe(1);
+    expect(attribution.stderr).toContain("attribution or assistant name in text");
+  });
+
+  it("still checks the blocked words on a fork's pull request when a denylist is there", () => {
+    const r = textWithout(`fix: ${BLOCKED}\n`, { CI: "true", HYGIENE_FORK_PR: "1", HYGIENE_DENYLIST: BLOCKED });
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain("blocked word in text");
+  });
+
+  it("is set by CI for pull requests from another repository only", () => {
+    const workflow = readFileSync(join(ROOT, ".github", "workflows", "ci.yml"), "utf8");
+    const lines = workflow.split("\n").filter((line) => line.includes("HYGIENE_FORK_PR:"));
+    expect(lines).toHaveLength(2);
+    for (const line of lines) {
+      expect(line.trim()).toBe(
+        "HYGIENE_FORK_PR: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && '1' || '' }}",
+      );
+    }
+  });
+});
+
 /** A fresh repository holding only the script, with one commit per message, checked from its first commit. */
 function commitMessages(name: string, messages: readonly string[]): Run {
   const repo = join(scratch, name);
