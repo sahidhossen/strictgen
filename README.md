@@ -6,7 +6,7 @@
 
 [Docs](#docs) · [Playground](https://sahidhossen.github.io/strictgen/) · [Comparison](docs/comparison.md) · [Releases](https://github.com/sahidhossen/strictgen/releases)
 
-> **Status:** 0.1.0, the first release. Before 1.0, a minor version may break; see [CHANGELOG.md](CHANGELOG.md) and the [versioning policy](CONTRIBUTING.md#versioning).
+> **Status:** 0.2.0. Before 1.0, a minor version may break; see [CHANGELOG.md](CHANGELOG.md) and the [versioning policy](CONTRIBUTING.md#versioning).
 
 A valid order, an order with a quantity of 0, and an order where `note` is misspelled `notes`, read by the generated Rust, Go and TypeScript:
 
