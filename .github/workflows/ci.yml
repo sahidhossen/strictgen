@@ -317,10 +317,12 @@ jobs:
           else
             echo "base=${{ github.event.before }}" >> "$GITHUB_OUTPUT"
           fi
+      # A pull request from a fork gets no secrets, so it skips the blocked words only; see the script.
       - run: scripts/hygiene.sh
         env:
           HYGIENE_DENYLIST: ${{ secrets.HYGIENE_DENYLIST }}
           HYGIENE_BASE: ${{ steps.range.outputs.base }}
+          HYGIENE_FORK_PR: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && '1' || '' }}
       # Dependabot's text is upstream release notes, which can hold any word, and it never reaches
       # main: squash merges keep only the title, which the push to main checks as a commit message.
       # The pull request's own commits are still checked above.
@@ -329,5 +331,6 @@ jobs:
         run: printf '%s\n%s\n' "$PR_TITLE" "$PR_BODY" | scripts/hygiene.sh --text
         env:
           HYGIENE_DENYLIST: ${{ secrets.HYGIENE_DENYLIST }}
+          HYGIENE_FORK_PR: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && '1' || '' }}
           PR_TITLE: ${{ github.event.pull_request.title }}
           PR_BODY: ${{ github.event.pull_request.body }}
