@@ -6,9 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-10
+
+A small release with one new command. Generated code is the same as in 0.1.0, so nothing needs to be generated again.
+
 ### Added
 
-- **`strictgen agents`** prints a short Markdown snippet for agent instruction files, naming the configured schemas and output folders, marking shared folders and how to recognize the files strictgen generated there, to run `strictgen generate` after a schema change and never edit generated files
+- **`strictgen agents`** prints a short Markdown snippet for agent instruction files, naming the configured schemas and output folders, marking shared folders and how to recognize the files strictgen generated there, to run `strictgen generate` after a schema change and never edit generated files. Contributed by @TheNinoDev (#170)
 
 ## [0.1.0] - 2026-11-17
 
@@ -39,5 +43,6 @@ The first release: one JSON Schema in, strict Rust, Go and TypeScript out, which
 - **npm package.** `npm install --save-dev strictgen`, for Node 22 or later, published with provenance. It ships the CLI, the API, the built in profiles and `strictgen.schema.json`
 - **Single binaries.** For Rust and Go projects without Node: macOS (arm64, x64), Linux (x64, arm64, glibc) and Windows (x64), as `.tar.gz` and `.zip` archives on the GitHub release with a `SHA256SUMS` file. The binaries aren't signed by Apple or Microsoft, so macOS and Windows may warn on first run
 
-[Unreleased]: https://github.com/sahidhossen/strictgen/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/sahidhossen/strictgen/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/sahidhossen/strictgen/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/sahidhossen/strictgen/releases/tag/v0.1.0
