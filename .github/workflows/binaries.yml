@@ -29,8 +29,8 @@ jobs:
       - id: pick
         run: |
           all='[
-            {"target":"macos-arm64","runner":"macos-15","file":"strictgen-macos-arm64"},
-            {"target":"macos-x64","runner":"macos-15-intel","file":"strictgen-macos-x64"},
+            {"target":"macos-arm64","runner":"macos-26","file":"strictgen-macos-arm64"},
+            {"target":"macos-x64","runner":"macos-26-intel","file":"strictgen-macos-x64"},
             {"target":"linux-x64","runner":"ubuntu-24.04","file":"strictgen-linux-x64"},
             {"target":"linux-arm64","runner":"ubuntu-24.04-arm","file":"strictgen-linux-arm64"},
             {"target":"windows-x64","runner":"windows-2025","file":"strictgen-windows-x64.exe"}
