@@ -8,7 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
-- **`strictgen agents`** prints a short Markdown snippet for agent instruction files, naming the configured schemas and output folders, to run `strictgen generate` after a schema change and never edit generated files
+- **`strictgen agents`** prints a short Markdown snippet for agent instruction files, naming the configured schemas and output folders, marking shared folders and how to recognize the files strictgen generated there, to run `strictgen generate` after a schema change and never edit generated files
 
 ## [0.1.0] - 2026-11-17
 

@@ -3,6 +3,7 @@ import { parseArgs } from "node:util";
 
 import { BreakingError, breaking, breakingJson, breakingLines, breaksAnything } from "./breaking.js";
 import { differences } from "./check.js";
+import { commentHeader } from "./common.js";
 import type { Config } from "./config.js";
 import { CONFIG_FILE, ConfigError, configFolders, DOCS_FORMATS, loadConfig } from "./config.js";
 import type { DocsFormat } from "./config.js";
@@ -524,7 +525,16 @@ function llmCommand(config: Config, io: Io, profile: string, type: string, json:
  */
 function agentsCommand(config: Config, io: Io): number {
   const schemas = shown(io.cwd, config.schemas);
-  const outputs = configFolders(config).map((folder) => shown(io.cwd, folder.path));
+  const outputs = configFolders(config).map((folder) => {
+    const path = shown(io.cwd, folder.path);
+    return folder.owned
+      ? `- \`${path}\``
+      : `- \`${path}\` (shared: only files starting with \`${commentHeader(config.header)}\` are generated)`;
+  });
+  const docs =
+    config.docs === undefined
+      ? []
+      : [`- \`${shown(io.cwd, config.docs.out)}\` (shared: \`strictgen docs\` rewrites the pages it generates)`];
   const configPath = shown(io.cwd, config.file);
   const configSuffix =
     config.file === resolve(io.cwd, CONFIG_FILE)
@@ -537,7 +547,8 @@ function agentsCommand(config: Config, io: Io): number {
     "Never edit generated files: strictgen rewrites them from the schemas.",
     "",
     "Generated files live in:",
-    ...outputs.map((output) => `- \`${output}\``),
+    ...outputs,
+    ...docs,
   ];
   for (const line of lines) io.out(line);
   return EXIT_OK;
